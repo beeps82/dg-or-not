@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DG or Not? | SpeedWings, Kannur International Airport</title>
 <meta name="description" content="A dangerous goods baggage game from SpeedWings Aviation Academy, Kannur International Airport.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* SpeedWings theme: logo red and blue on a daytime sky. One deliberate light look so the logo always sits on white. */
 :root{
@@ -122,7 +122,7 @@ footer a{color:var(--gold)}
     </div>
     <div class="airport"><b>CNN</b> Kannur International Airport</div>
   </header>
-  <main id="app" class="wrap"><noscript>This quiz needs JavaScript.</noscript></main>
+  <main id="app" class="wrap"><div class="panel center" id="loading">Loading the game&hellip;</div><noscript>This quiz needs JavaScript.</noscript></main>
   <footer>
     <strong>SpeedWings Aviation Academy, Kannur International Airport (KIAL)</strong>
     <a href="https://speedwings.org/" target="_blank" rel="noopener">speedwings.org</a>
@@ -136,7 +136,12 @@ footer a{color:var(--gold)}
   </footer>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+window.addEventListener("error", function(e){
+  var box = document.getElementById("loading");
+  if (box && e.message && !box.dataset.failed) box.dataset.failed = 1, box.textContent = "The game could not start. Please send a screenshot of this message: " + e.message + " (line " + e.lineno + ")";
+});
+</script>
 <script>
 // The QR code and shared score use whatever web address the game is hosted at.
 // Opened as a local file or on this computer only, there is no link to share.
@@ -212,6 +217,14 @@ function confetti(n){
   }
 }
 
+function showQR(){
+  const box = document.getElementById("qr");
+  if (!SHARE_URL || !window.qrcode || !box || box.firstChild) return;
+  const q = qrcode(0,"M"); q.addData(SHARE_URL); q.make();
+  box.innerHTML = q.createSvgTag({cellSize:6,margin:0,scalable:true});
+  document.getElementById("share").hidden = false;
+}
+
 // One slide that explains Dangerous Goods.
 function intro(){
   clearInterval(tick); step = "intro";
@@ -230,11 +243,7 @@ function intro(){
     <button class="primary" data-screen="name">Next ➜</button>
   </div>
   <div class="panel center" id="share" hidden><h2>Scan to play</h2><div id="qr"></div></div>`;
-  if (SHARE_URL && window.qrcode){
-    const q = qrcode(0,"M"); q.addData(SHARE_URL); q.make();
-    document.getElementById("qr").innerHTML = q.createSvgTag({cellSize:6,margin:0,scalable:true});
-    document.getElementById("share").hidden = false;
-  }
+  showQR();
   window.scrollTo(0,0);
 }
 
@@ -548,3 +557,4 @@ document.addEventListener("keydown", e => {
 
 intro();
 </script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="showQR()"></script>
